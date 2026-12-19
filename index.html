@@ -84,6 +84,7 @@ const defaultProducts=[
 const firebaseConfig={apiKey:"AIzaSyCee3YO2RvroE0OETKaoi4gpIToljyUVq0",authDomain:"taji-market-e2175.firebaseapp.com",projectId:"taji-market-e2175",storageBucket:"taji-market-e2175.firebasestorage.app",messagingSenderId:"1013641514594",appId:"1:1013641514594:web:bc2264aac35bc182c8cb3b"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
+auth.settings.appVerificationDisabledForTesting = true; // TEST BRANCH ONLY: local test phone numbers
 const ADMIN_PHONE="+16505553434";
 let adminUser=null,confirmationResult=null,recaptchaVerifier=null,ordersUnsub=null;
 let products=[],cart={},category='همه',orders=[];
