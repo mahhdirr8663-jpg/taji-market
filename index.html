@@ -43,7 +43,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 10px}
  <aside class="cart" id="cart"><h3>سبد خرید شما</h3><div class="sub">محصولات را به این قسمت بکشید و رها کنید</div><div class="dropzone" id="dropzone" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropProduct(event)"><div id="cartItems"><div class="empty">سبد خرید خالی است 🛒<br>یک محصول انتخاب کنید.</div></div></div><div class="total"><span>مبلغ قابل پرداخت</span><span id="total">۰ تومان</span></div><button class="checkout" id="checkout" onclick="checkout()" disabled>ثبت سفارش در واتساپ</button></aside></div>
 </section>
 <section class="admin" id="admin">
- <div id="adminLogin" class="panel"><h3>ورود مدیر فروشگاه</h3><p class="hint">ورود فقط با شماره تأییدشده مدیر امکان‌پذیر است.</p><input class="field" id="loginPhone" value="+989179868654" placeholder="شماره مدیر"><div id="recaptcha-container" style="margin:12px 0"></div><button class="primary" onclick="sendLoginCode()">ارسال کد ورود</button></div><div id="adminContent" style="display:none"><div class="adminhead"><div><h2>مدیریت تاجی مارکت</h2><span class="hint">مدیریت سفارش‌ها و محصولات</span></div><button class="secondary" onclick="showPage('shop')">مشاهده فروشگاه ↗</button></div>
+ <div id="adminLogin" class="panel"><h3>ورود مدیر فروشگاه</h3><p class="hint">ورود فقط با شماره تأییدشده مدیر امکان‌پذیر است.</p><input class="field" id="loginPhone" value="+16505553434" placeholder="شماره مدیر"><div id="recaptcha-container" style="margin:12px 0"></div><button class="primary" onclick="sendLoginCode()">ارسال کد ورود</button></div><div id="adminContent" style="display:none"><div class="adminhead"><div><h2>مدیریت تاجی مارکت</h2><span class="hint">مدیریت سفارش‌ها و محصولات</span></div><button class="secondary" onclick="showPage('shop')">مشاهده فروشگاه ↗</button></div>
  <div class="stats"><div class="stat"><small>کل سفارش‌های ثبت‌شده</small><b id="orderStat">۰</b></div><div class="stat"><small>تعداد محصولات فعال</small><b id="itemStat">۰</b></div><div class="stat"><small>سفارش‌های در انتظار</small><b id="pendingStat">۰</b></div></div>
  <div class="panel"><h3>افزودن محصول جدید</h3><div class="formgrid"><input class="field" id="newName" placeholder="نام محصول"><input class="field" id="newPrice" type="number" placeholder="قیمت به تومان"><input class="field" id="newEmoji" placeholder="ایموجی، مثل 🍎"><input class="field" id="newUnit" placeholder="واحد، مثل عدد یا کیلو"><button class="primary" onclick="addProduct()">افزودن محصول</button></div></div>
  <div class="panel"><h3>فهرست محصولات</h3><div id="manageProducts"></div></div>
@@ -84,7 +84,7 @@ const defaultProducts=[
 const firebaseConfig={apiKey:"AIzaSyCee3YO2RvroE0OETKaoi4gpIToljyUVq0",authDomain:"taji-market-e2175.firebaseapp.com",projectId:"taji-market-e2175",storageBucket:"taji-market-e2175.firebasestorage.app",messagingSenderId:"1013641514594",appId:"1:1013641514594:web:bc2264aac35bc182c8cb3b"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
-const ADMIN_PHONE="+989179868654";
+const ADMIN_PHONE="+16505553434";
 let adminUser=null,confirmationResult=null,recaptchaVerifier=null,ordersUnsub=null;
 let products=[],cart={},category='همه',orders=[];
 const money=n=>new Intl.NumberFormat('fa-IR').format(Number(n)||0);
