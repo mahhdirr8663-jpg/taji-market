@@ -85,7 +85,7 @@ const firebaseConfig={apiKey:"AIzaSyCee3YO2RvroE0OETKaoi4gpIToljyUVq0",authDomai
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
 const ADMIN_PHONE="+989179868654";
-let adminUser=null,confirmationResult=null,recaptchaVerifier=null;
+let adminUser=null,confirmationResult=null,recaptchaVerifier=null,ordersUnsub=null;
 let products=[],cart={},category='همه',orders=[];
 const money=n=>new Intl.NumberFormat('fa-IR').format(Number(n)||0);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -117,7 +117,18 @@ async function seedDefaultProducts(){
   await batch.commit();
  }catch(e){showError(e)}
 }
-auth.onAuthStateChanged(user=>{adminUser=user;renderAdmin();if(isAdmin())seedDefaultProducts();});
+auth.onAuthStateChanged(user=>{
+ adminUser=user;renderAdmin();
+ if(isAdmin()){seedDefaultProducts();watchOrders();}
+ else{if(ordersUnsub){ordersUnsub();ordersUnsub=null;}orders=[];renderAdmin();}
+});
+function watchOrders(){
+ if(ordersUnsub)ordersUnsub();
+ ordersUnsub=db.collection('orders').orderBy('createdAt','desc').onSnapshot(snap=>{
+  orders=snap.docs.map(d=>{const x=d.data();return {id:d.id,name:x.customerName,phone:x.phone,address:x.address,lines:(x.items||[]).map(i=>esc(i.name)+' × '+money(i.quantity)+' = '+money(i.price*i.quantity)+' تومان'),total:x.total,status:x.status,date:x.createdAt?.toDate?.().toLocaleString('fa-IR')||'—'}});
+  if(isAdmin())renderAdmin();
+ },showError);
+}
 async function startData(){
  db.collection('products').onSnapshot(async snap=>{
   if(snap.empty)return;
