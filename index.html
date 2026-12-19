@@ -107,15 +107,20 @@ async function sendLoginCode(){
  }catch(e){if(recaptchaVerifier){recaptchaVerifier.clear();recaptchaVerifier=null;}showError(e)}
 }
 async function logoutAdmin(){await auth.signOut();adminUser=null;renderAdmin()}
-auth.onAuthStateChanged(user=>{adminUser=user;renderAdmin();});
+async function seedDefaultProducts(){
+ if(!isAdmin())return;
+ try{
+  const snap=await db.collection('products').limit(1).get();
+  if(!snap.empty)return;
+  const batch=db.batch();
+  defaultProducts.forEach(p=>batch.set(db.collection('products').doc(String(p.id)),p));
+  await batch.commit();
+ }catch(e){showError(e)}
+}
+auth.onAuthStateChanged(user=>{adminUser=user;renderAdmin();if(isAdmin())seedDefaultProducts();});
 async function startData(){
  db.collection('products').onSnapshot(async snap=>{
-  if(snap.empty){
-   const batch=db.batch();
-   defaultProducts.forEach(p=>batch.set(db.collection('products').doc(String(p.id)),p));
-   try{await batch.commit()}catch(e){console.error('seed products',e)}
-   return;
-  }
+  if(snap.empty)return;
   products=snap.docs.map(d=>({...d.data(),id:Number(d.id)}));
   renderCats();renderProducts();renderCart();if(isAdmin())renderAdmin();
  },showError);
