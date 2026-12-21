@@ -44,7 +44,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 10px}
  <aside class="cart" id="cart"><h3>سبد خرید شما</h3><div class="sub">محصولات را به این قسمت بکشید و رها کنید</div><div class="dropzone" id="dropzone" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropProduct(event)"><div id="cartItems"><div class="empty">سبد خرید خالی است 🛒<br>یک محصول انتخاب کنید.</div></div></div><div class="total"><span>مبلغ قابل پرداخت</span><span id="total">۰ تومان</span></div><button class="checkout" id="checkout" onclick="checkout()" disabled>ثبت سفارش</button></aside></div>
 </section>
 <section class="admin" id="admin">
- <div id="adminLogin" class="panel"><h3>ورود مدیر فروشگاه</h3><p class="hint">ورود فقط با شماره تأییدشده مدیر امکان‌پذیر است.</p><input class="field" id="loginPhone" value="+989179868654" placeholder="شماره مدیر"><div id="recaptcha-container" style="margin:12px 0"></div><button class="primary" onclick="sendLoginCode()">ارسال کد ورود</button></div><div id="adminContent" style="display:none"><div class="adminhead"><div><h2>مدیریت تاجی مارکت</h2><span class="hint">مدیریت سفارش‌ها و محصولات</span></div><button class="secondary" onclick="showPage('shop')">مشاهده فروشگاه ↗</button></div>
+ <div id="adminLogin" class="panel"><h3>ورود مدیر فروشگاه</h3><p class="hint">ورود مدیر با ایمیل و رمز عبور</p><input class="field" id="loginEmail" type="email" autocomplete="username" placeholder="ایمیل مدیر"><input class="field" id="loginPassword" type="password" autocomplete="current-password" placeholder="رمز عبور" style="margin-top:10px"><button class="primary" style="margin-top:12px" onclick="loginAdmin()">ورود به پنل</button></div><div id="adminContent" style="display:none"><div class="adminhead"><div><h2>مدیریت تاجی مارکت</h2><span class="hint">مدیریت سفارش‌ها و محصولات</span></div><button class="secondary" onclick="showPage('shop')">مشاهده فروشگاه ↗</button></div>
  <div class="stats"><div class="stat"><small>کل سفارش‌های ثبت‌شده</small><b id="orderStat">۰</b></div><div class="stat"><small>تعداد محصولات فعال</small><b id="itemStat">۰</b></div><div class="stat"><small>سفارش‌های در انتظار</small><b id="pendingStat">۰</b></div></div>
  <div class="panel"><h3>افزودن محصول جدید</h3><div class="formgrid"><input class="field" id="newName" placeholder="نام محصول"><input class="field" id="newPrice" type="number" placeholder="قیمت به تومان"><input class="field" id="newEmoji" placeholder="ایموجی، مثل 🍎"><input class="field" id="newUnit" placeholder="واحد، مثل عدد یا کیلو"><button class="primary" onclick="addProduct()">افزودن محصول</button></div></div>
  <div class="panel"><h3>فهرست محصولات</h3><div id="manageProducts"></div></div>
@@ -85,27 +85,21 @@ const defaultProducts=[
 const firebaseConfig={apiKey:"AIzaSyCee3YO2RvroE0OETKaoi4gpIToljyUVq0",authDomain:"taji-market-e2175.firebaseapp.com",projectId:"taji-market-e2175",storageBucket:"taji-market-e2175.firebasestorage.app",messagingSenderId:"1013641514594",appId:"1:1013641514594:web:bc2264aac35bc182c8cb3b"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
-const ADMIN_PHONE="+989179868654";
+const ADMIN_EMAIL="tajimarket.admin@gmail.com";
 let adminUser=null,confirmationResult=null,recaptchaVerifier=null,ordersUnsub=null;
 let products=[],cart={},category='همه',orders=[];
 const money=n=>new Intl.NumberFormat('fa-IR').format(Number(n)||0);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showError(e){console.error(e);alert('خطا در ارتباط با سرور: '+(e.message||e));}
 function save(){ }
-function isAdmin(){return !!adminUser&&adminUser.phoneNumber===ADMIN_PHONE}
-async function sendLoginCode(){
- const phone=document.getElementById('loginPhone').value.trim();
- if(phone!==ADMIN_PHONE){alert('این شماره مجاز به ورود مدیر نیست.');return}
- try{
-  if(!recaptchaVerifier)recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal'});
-  await recaptchaVerifier.render();
-  confirmationResult=await auth.signInWithPhoneNumber(phone,recaptchaVerifier);
-  const code=prompt('کد تأیید ارسال‌شده را وارد کنید:');
-  if(!code)return;
-  const result=await confirmationResult.confirm(code);
-  if(!result.user||result.user.phoneNumber!==ADMIN_PHONE){await auth.signOut();throw new Error('شماره مدیر تأیید نشد.')}
-  alert('ورود مدیر موفق بود.');renderAdmin();
- }catch(e){if(recaptchaVerifier){recaptchaVerifier.clear();recaptchaVerifier=null;}showError(e)}
+function isAdmin(){return !!adminUser&&adminUser.email===ADMIN_EMAIL}
+async function loginAdmin(){
+ const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+ const password=document.getElementById("loginPassword").value;
+ if(email!==ADMIN_EMAIL){alert("این ایمیل مجاز به ورود مدیر نیست.");return}
+ if(!password){alert("رمز عبور را وارد کنید.");return}
+ try{await auth.signInWithEmailAndPassword(email,password);if(!isAdmin()){await auth.signOut();throw new Error("حساب مدیر تأیید نشد.")}alert("ورود مدیر موفق بود.");renderAdmin()}
+ catch(e){showError(e)}
 }
 async function logoutAdmin(){await auth.signOut();adminUser=null;renderAdmin()}
 async function seedDefaultProducts(){
