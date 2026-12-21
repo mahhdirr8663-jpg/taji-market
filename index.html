@@ -36,6 +36,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 10px}
 <main>
 <section id="shop">
  <div class="hero"><div><span class="pill">به فروشگاه ما خوش آمدید</span><h1>خرید راحت،<br>در چند حرکت ساده</h1><p>محصولات موردنظرت رو انتخاب کن و سفارش بده.</p><span class="pill">🛍️ سفارش آسان از تاجی مارکت</span></div><div class="heroart">🛒🥬</div></div>
+  <div class="panel" style="margin:24px 0;padding:18px;border-radius:16px;background:#fff">
+  <h2>پیگیری سفارش</h2><p class="hint">کد پیگیری سفارش را وارد کنید تا وضعیت آن را ببینید.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" id="trackingCode" placeholder="کد پیگیری سفارش" style="flex:1;min-width:180px"><button class="primary" onclick="trackOrder()">پیگیری سفارش</button></div>
+  <div id="trackingResult" class="hint" style="margin-top:12px" aria-live="polite"></div>
+ </div>
  <div class="searchrow"><input class="search" id="search" placeholder="🔎 جست‌وجوی محصول..." oninput="renderProducts()"><span class="hint">برای افزودن، محصول را بکشید یا روی افزودن بزنید.</span></div>
  <div class="categories" id="categories"></div>
  <div class="sectionhead"><h2>محصولات فروشگاه</h2><span id="productCount"></span></div>
@@ -142,6 +147,18 @@ function leaveDrop(){document.getElementById('dropzone').classList.remove('over'
 function dropProduct(e){e.preventDefault();leaveDrop();let id=Number(e.dataTransfer.getData('text/plain'));if(products.some(p=>p.id===id))addToCart(id)}
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
 function renderCart(){let entries=Object.entries(cart).filter(([id,q])=>q>0);let count=entries.reduce((s,[id,q])=>s+q,0),sum=0;document.getElementById('topCount').textContent=money(count);document.getElementById('cartItems').innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>x.id==id);if(!p)return '';sum+=p.price*q;return `<div class="cartitem"><span class="cartemoji">${p.emoji||'🛍️'}</span><div class="cartinfo"><b>${p.name}</b><small>${money(p.price)} تومان</small></div><div class="qty"><button onclick="changeQty(${id},-1)">−</button><b>${money(q)}</b><button onclick="changeQty(${id},1)">+</button></div></div>`}).join(''):'<div class="empty">سبد خرید خالی است 🛒<br>یک محصول انتخاب کنید.</div>';document.getElementById('total').textContent=money(sum)+' تومان';document.getElementById('checkout').disabled=!entries.length}
+async function trackOrder(){
+ const id=document.getElementById('trackingCode').value.trim();
+ const out=document.getElementById('trackingResult');
+ if(!id){out.textContent='لطفاً کد پیگیری را وارد کنید.';return}
+ out.textContent='در حال بررسی...';
+ try{
+  const snap=await db.collection('orderTracking').doc(id).get();
+  if(!snap.exists){out.textContent='سفارشی با این کد پیدا نشد.';return}
+  const data=snap.data();
+  out.textContent='وضعیت سفارش: '+(data.status||'نامشخص');
+ }catch(e){out.textContent='امکان دریافت وضعیت سفارش وجود ندارد. لطفاً دوباره تلاش کنید.';showError(e)}
+}
 async function checkout(){
  const entries=Object.entries(cart).filter(([id,q])=>q>0);
  if(!entries.length)return;
@@ -151,7 +168,11 @@ async function checkout(){
  const items=entries.map(([id,q])=>{const p=products.find(x=>x.id==id);return {productId:String(p.id),name:p.name,price:Number(p.price),quantity:Number(q)}});
  const total=items.reduce((s,i)=>s+i.price*i.quantity,0);
  try{
-  const ref=await db.collection('orders').add({customerName:name,phone,address,items,total,status:'در انتظار تأیید',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  const ref=db.collection('orders').doc();
+  const batch=db.batch();
+  batch.set(ref,{customerName:name,phone,address,items,total,status:'در انتظار تأیید',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.set(db.collection('orderTracking').doc(ref.id),{status:'در انتظار تأیید',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await batch.commit();
   cart={};renderCart();alert('سفارش با موفقیت ثبت شد.\\nکد پیگیری سفارش: '+ref.id);
  }catch(e){showError(e)}
 }
@@ -174,7 +195,7 @@ async function deleteProduct(id){
 }
 async function setStatus(id,status){
  if(!isAdmin())return;
- try{await db.collection('orders').doc(String(id)).update({status})}catch(e){showError(e)}
+ try{const batch=db.batch();batch.update(db.collection('orders').doc(String(id)),{status});batch.set(db.collection('orderTracking').doc(String(id)),{status},{merge:true});await batch.commit()}catch(e){showError(e)}
 }
 function renderAdmin(){
  const login=document.getElementById('adminLogin'),content=document.getElementById('adminContent');
