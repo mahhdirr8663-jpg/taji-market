@@ -36,11 +36,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 10px}
 <main>
 <section id="shop">
  <div class="hero"><div><span class="pill">به فروشگاه ما خوش آمدید</span><h1>خرید راحت،<br>در چند حرکت ساده</h1><p>محصولات موردنظرت رو انتخاب کن و سفارش بده.</p><span class="pill">🛍️ سفارش آسان از تاجی مارکت</span></div><div class="heroart">🛒🥬</div></div>
+ <div class="panel" style="margin-top:18px"><h3>پیگیری سفارش</h3><div style="display:flex;gap:9px;flex-wrap:wrap"><input class="field" id="trackingCode" placeholder="کد پیگیری سفارش" style="flex:1;min-width:220px"><button class="primary" onclick="trackOrder()">پیگیری سفارش</button></div><p id="trackingResult" class="hint" aria-live="polite"></p></div>
  <div class="searchrow"><input class="search" id="search" placeholder="🔎 جست‌وجوی محصول..." oninput="renderProducts()"><span class="hint">برای افزودن، محصول را بکشید یا روی افزودن بزنید.</span></div>
  <div class="categories" id="categories"></div>
  <div class="sectionhead"><h2>محصولات فروشگاه</h2><span id="productCount"></span></div>
  <div class="layout"><div class="products" id="products"></div>
- <aside class="cart" id="cart"><h3>سبد خرید شما</h3><div class="sub">محصولات را به این قسمت بکشید و رها کنید</div><div class="dropzone" id="dropzone" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropProduct(event)"><div id="cartItems"><div class="empty">سبد خرید خالی است 🛒<br>یک محصول انتخاب کنید.</div></div></div><div class="total"><span>مبلغ قابل پرداخت</span><span id="total">۰ تومان</span></div><button class="checkout" id="checkout" onclick="checkout()" disabled>ثبت سفارش در واتساپ</button></aside></div>
+ <aside class="cart" id="cart"><h3>سبد خرید شما</h3><div class="sub">محصولات را به این قسمت بکشید و رها کنید</div><div class="dropzone" id="dropzone" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropProduct(event)"><div id="cartItems"><div class="empty">سبد خرید خالی است 🛒<br>یک محصول انتخاب کنید.</div></div></div><div class="total"><span>مبلغ قابل پرداخت</span><span id="total">۰ تومان</span></div><button class="checkout" id="checkout" onclick="checkout()" disabled>ثبت سفارش</button></aside></div>
 </section>
 <section class="admin" id="admin">
  <div id="adminLogin" class="panel"><h3>ورود مدیر فروشگاه</h3><p class="hint">ورود فقط با شماره تأییدشده مدیر امکان‌پذیر است.</p><input class="field" id="loginPhone" value="+989179868654" placeholder="شماره مدیر"><div id="recaptcha-container" style="margin:12px 0"></div><button class="primary" onclick="sendLoginCode()">ارسال کد ورود</button></div><div id="adminContent" style="display:none"><div class="adminhead"><div><h2>مدیریت تاجی مارکت</h2><span class="hint">مدیریت سفارش‌ها و محصولات</span></div><button class="secondary" onclick="showPage('shop')">مشاهده فروشگاه ↗</button></div>
@@ -147,6 +148,18 @@ function leaveDrop(){document.getElementById('dropzone').classList.remove('over'
 function dropProduct(e){e.preventDefault();leaveDrop();let id=Number(e.dataTransfer.getData('text/plain'));if(products.some(p=>p.id===id))addToCart(id)}
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
 function renderCart(){let entries=Object.entries(cart).filter(([id,q])=>q>0);let count=entries.reduce((s,[id,q])=>s+q,0),sum=0;document.getElementById('topCount').textContent=money(count);document.getElementById('cartItems').innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>x.id==id);if(!p)return '';sum+=p.price*q;return `<div class="cartitem"><span class="cartemoji">${p.emoji||'🛍️'}</span><div class="cartinfo"><b>${p.name}</b><small>${money(p.price)} تومان</small></div><div class="qty"><button onclick="changeQty(${id},-1)">−</button><b>${money(q)}</b><button onclick="changeQty(${id},1)">+</button></div></div>`}).join(''):'<div class="empty">سبد خرید خالی است 🛒<br>یک محصول انتخاب کنید.</div>';document.getElementById('total').textContent=money(sum)+' تومان';document.getElementById('checkout').disabled=!entries.length}
+async function trackOrder(){
+ const id=document.getElementById('trackingCode').value.trim();
+ const out=document.getElementById('trackingResult');
+ if(!id){out.textContent='لطفاً کد پیگیری را وارد کنید.';return}
+ out.textContent='در حال بررسی...';
+ try{
+  const snap=await db.collection('orderTracking').doc(id).get();
+  if(!snap.exists){out.textContent='سفارشی با این کد پیدا نشد.';return}
+  const data=snap.data();
+  out.textContent='وضعیت سفارش: '+(data.status||'نامشخص');
+ }catch(e){out.textContent='امکان دریافت وضعیت سفارش وجود ندارد. لطفاً دوباره تلاش کنید.';showError(e)}
+}
 async function checkout(){
  const entries=Object.entries(cart).filter(([id,q])=>q>0);
  if(!entries.length)return;
@@ -156,11 +169,12 @@ async function checkout(){
  const items=entries.map(([id,q])=>{const p=products.find(x=>x.id==id);return {productId:String(p.id),name:p.name,price:Number(p.price),quantity:Number(q)}});
  const total=items.reduce((s,i)=>s+i.price*i.quantity,0);
  try{
-  const ref=await db.collection('orders').add({customerName:name,phone,address,items,total,status:'در انتظار تأیید',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  const lines=items.map(i=>i.name+' × '+i.quantity+' = '+money(i.price*i.quantity)+' تومان');
-  const msg='سلام، سفارش جدید از سایت تاجی مارکت\\nنام: '+name+'\\nتماس: '+phone+'\\nآدرس: '+address+'\\n\\n'+lines.join('\\n')+'\\n\\nمبلغ کل: '+money(total)+' تومان\\nکد سفارش: '+ref.id;
-  window.open('https://wa.me/989174051955?text='+encodeURIComponent(msg),'_blank');
-  cart={};renderCart();alert('سفارش با موفقیت در سامانه ثبت شد.');
+  const ref=db.collection('orders').doc();
+  const batch=db.batch();
+  batch.set(ref,{customerName:name,phone,address,items,total,status:'در انتظار تأیید',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.set(db.collection('orderTracking').doc(ref.id),{status:'در انتظار تأیید',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await batch.commit();
+  cart={};renderCart();alert('سفارش با موفقیت ثبت شد.\\nکد پیگیری سفارش: '+ref.id);
  }catch(e){showError(e)}
 }
 async function addProduct(){
@@ -182,7 +196,7 @@ async function deleteProduct(id){
 }
 async function setStatus(id,status){
  if(!isAdmin())return;
- try{await db.collection('orders').doc(String(id)).update({status})}catch(e){showError(e)}
+ try{const batch=db.batch();batch.update(db.collection('orders').doc(String(id)),{status});batch.set(db.collection('orderTracking').doc(String(id)),{status},{merge:true});await batch.commit()}catch(e){showError(e)}
 }
 function renderAdmin(){
  const login=document.getElementById('adminLogin'),content=document.getElementById('adminContent');
