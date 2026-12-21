@@ -40,7 +40,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 10px}
  <div class="categories" id="categories"></div>
  <div class="sectionhead"><h2>محصولات فروشگاه</h2><span id="productCount"></span></div>
  <div class="layout"><div class="products" id="products"></div>
- <aside class="cart" id="cart"><h3>سبد خرید شما</h3><div class="sub">محصولات را به این قسمت بکشید و رها کنید</div><div class="dropzone" id="dropzone" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropProduct(event)"><div id="cartItems"><div class="empty">سبد خرید خالی است 🛒<br>یک محصول انتخاب کنید.</div></div></div><div class="total"><span>مبلغ قابل پرداخت</span><span id="total">۰ تومان</span></div><button class="checkout" id="checkout" onclick="checkout()" disabled>ثبت سفارش در واتساپ</button></aside></div>
+ <aside class="cart" id="cart"><h3>سبد خرید شما</h3><div class="sub">محصولات را به این قسمت بکشید و رها کنید</div><div class="dropzone" id="dropzone" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropProduct(event)"><div id="cartItems"><div class="empty">سبد خرید خالی است 🛒<br>یک محصول انتخاب کنید.</div></div></div><div class="total"><span>مبلغ قابل پرداخت</span><span id="total">۰ تومان</span></div><button class="checkout" id="checkout" onclick="checkout()" disabled>ثبت سفارش</button></aside></div>
 </section>
 <section class="admin" id="admin">
  <div id="adminLogin" class="panel"><h3>ورود مدیر فروشگاه</h3><p class="hint">ورود مدیر با ایمیل و رمز عبور</p><input class="field" id="loginEmail" type="email" autocomplete="username" placeholder="ایمیل مدیر"><input class="field" id="loginPassword" type="password" autocomplete="current-password" placeholder="رمز عبور" style="margin-top:10px"><button class="primary" style="margin-top:12px" onclick="loginAdmin()">ورود به پنل</button></div><div id="adminContent" style="display:none"><div class="adminhead"><div><h2>مدیریت تاجی مارکت</h2><span class="hint">مدیریت سفارش‌ها و محصولات</span></div><button class="secondary" onclick="showPage('shop')">مشاهده فروشگاه ↗</button></div>
@@ -152,10 +152,7 @@ async function checkout(){
  const total=items.reduce((s,i)=>s+i.price*i.quantity,0);
  try{
   const ref=await db.collection('orders').add({customerName:name,phone,address,items,total,status:'در انتظار تأیید',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  const lines=items.map(i=>i.name+' × '+i.quantity+' = '+money(i.price*i.quantity)+' تومان');
-  const msg='سلام، سفارش جدید از سایت تاجی مارکت\\nنام: '+name+'\\nتماس: '+phone+'\\nآدرس: '+address+'\\n\\n'+lines.join('\\n')+'\\n\\nمبلغ کل: '+money(total)+' تومان\\nکد سفارش: '+ref.id;
-  window.open('https://wa.me/989174051955?text='+encodeURIComponent(msg),'_blank');
-  cart={};renderCart();alert('سفارش با موفقیت در سامانه ثبت شد.');
+  cart={};renderCart();alert('سفارش با موفقیت ثبت شد.\\nکد پیگیری سفارش: '+ref.id);
  }catch(e){showError(e)}
 }
 async function addProduct(){
