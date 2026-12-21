@@ -269,9 +269,9 @@ async function submitCheckout(event){
  const address=document.getElementById('customerAddress').value.trim();
  const error=document.getElementById('checkoutError');
  const submit=document.getElementById('checkoutSubmit');
- const normalizedPhone=phone.replace(/[\\s\\-()]/g,'');
+ const normalizedPhone=phone.replace(/[\s\-()]/g,'');
  if(name.length<3){error.textContent='لطفاً نام و نام خانوادگی را کامل وارد کنید.';return}
- if(!/^\\+?[0-9۰-۹٠-٩]{8,20}$/.test(normalizedPhone)){error.textContent='شماره تماس معتبر وارد کنید.';return}
+ if(!/^\+?[0-9۰-۹٠-٩]{8,20}$/.test(normalizedPhone)){error.textContent='شماره تماس معتبر وارد کنید.';return}
  if(!address||address.length<8){error.textContent='لطفاً آدرس کامل‌تری وارد کنید.';return}
  const entries=Object.entries(cart).filter(([id,q])=>q>0);
  if(!entries.length){closeCheckoutModal();return}
