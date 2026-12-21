@@ -85,18 +85,25 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 10px}
  <div class="sectionhead"><h2>محصولات فروشگاه</h2><span id="productCount"></span></div>
  <div class="layout"><div class="products" id="products"></div>
  <aside class="cart" id="cart"><h3>سبد خرید شما</h3><div class="sub">محصولات را به این قسمت بکشید و رها کنید</div><div class="basket-wrap">
- <svg class="cart-illustration" viewBox="0 0 360 260" role="img" aria-label="چرخ خرید فروشگاه">
-  <path class="red" d="M286 35h42q13 0 13 13v8"/>
-  <path class="metal" d="M286 54H90L44 176q-4 12 10 12h242"/>
-  <path class="metal" d="M91 58 124 185M286 58 267 185M67 116h229M54 151h226"/>
-  <path class="shine" d="M91 63h188M61 112h232M57 147h224"/>
-  <path class="metal" d="M44 176 29 213q-4 10 8 10h247l28-38"/>
-  <path class="metal" d="M73 190 58 226M274 190l18 36"/>
-  <path class="red" d="M287 35h43"/>
-  <circle class="wheel" cx="73" cy="235" r="13"/><circle fill="#aeb8bb" cx="73" cy="235" r="4"/>
-  <circle class="wheel" cx="282" cy="235" r="13"/><circle fill="#aeb8bb" cx="282" cy="235" r="4"/>
-  <path class="metal" d="M65 225h16M274 225h16"/>
-  <path class="shine" d="M47 176 91 61M126 184l-30-120"/>
+ <svg class="cart-illustration" viewBox="0 0 360 260" role="img" aria-label="چرخ خرید فلزی فروشگاه">
+  <defs>
+   <linearGradient id="cartSteel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fbfc"/><stop offset=".35" stop-color="#9ca9ad"/><stop offset=".58" stop-color="#eef3f4"/><stop offset="1" stop-color="#68777c"/></linearGradient>
+   <linearGradient id="cartRed" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff7968"/><stop offset="1" stop-color="#b92e28"/></linearGradient>
+   <linearGradient id="cartWheel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#697579"/><stop offset=".5" stop-color="#20282b"/><stop offset="1" stop-color="#05090a"/></linearGradient>
+  </defs>
+  <ellipse cx="176" cy="236" rx="137" ry="9" fill="#26352e" opacity=".13"/>
+  <path d="M286 38h43q14 0 14 14v8" fill="none" stroke="url(#cartRed)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M286 38h43" fill="none" stroke="#ffb0a5" stroke-width="3" stroke-linecap="round"/>
+  <path d="M286 58 91 58 43 171q-5 15 11 17h238q11 0 15-12l-18-118" fill="#b9c9cd" fill-opacity=".12" stroke="url(#cartSteel)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M91 62 124 183M286 62 267 183M78 91 296 91M65 119 291 119M53 148 282 148M47 169 278 169" fill="none" stroke="#89999e" stroke-width="3.3" opacity=".95"/>
+  <path d="M91 62 124 183M286 62 267 183M78 91 296 91M65 119 291 119M53 148 282 148M47 169 278 169" fill="none" stroke="#f8fcfd" stroke-width="1" opacity=".9"/>
+  <path d="M112 60 136 183M151 60 166 184M190 60 196 184M228 60 226 184M265 60 255 184" fill="none" stroke="url(#cartSteel)" stroke-width="3.2"/>
+  <path d="M44 177 28 211q-5 12 9 14h249l29-39" fill="none" stroke="url(#cartSteel)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M74 190 58 225M274 190l18 35" fill="none" stroke="#7d8b8f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M67 222h16M274 222h16" stroke="#dce4e6" stroke-width="5" stroke-linecap="round"/>
+  <g><circle cx="73" cy="235" r="14" fill="url(#cartWheel)"/><circle cx="73" cy="235" r="5" fill="#b9c4c7"/><circle cx="73" cy="235" r="2" fill="#68777c"/></g>
+  <g><circle cx="282" cy="235" r="14" fill="url(#cartWheel)"/><circle cx="282" cy="235" r="5" fill="#b9c4c7"/><circle cx="282" cy="235" r="2" fill="#68777c"/></g>
+  <path d="M47 174 91 61M126 181l-30-117" fill="none" stroke="#fff" stroke-width="2.2" opacity=".8"/>
  </svg>
  <div class="cart-goods" id="cartGoods" aria-hidden="true"></div>
  <div class="dropzone" id="dropzone" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropProduct(event)" aria-label="محل رها کردن محصولات داخل چرخ خرید"></div>
