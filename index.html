@@ -24,6 +24,25 @@ main{max-width:1180px;margin:auto;padding:24px 18px 70px}
 .cart{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;position:sticky;top:86px}.cart h3{margin:0 0 5px;font-size:17px}.cart .sub{font-size:11px;color:var(--muted);margin-bottom:13px}.dropzone{border:1.5px dashed #b9cbbf;border-radius:14px;padding:13px;min-height:120px;background:#fbfdfb;transition:.2s}.dropzone.over{background:var(--mint);border-color:var(--green2)}.empty{text-align:center;color:#8b978f;font-size:12px;padding:25px 5px}.cartitem{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.cartemoji{font-size:24px}.cartinfo{flex:1;min-width:0}.cartinfo b{font-size:12px;display:block}.cartinfo small{font-size:10px;color:var(--muted)}.qty{display:flex;align-items:center;gap:7px}.qty button{width:23px;height:23px;border-radius:7px;background:var(--mint);color:var(--green);font-weight:800}.total{display:flex;justify-content:space-between;margin:15px 0;font-weight:800}.checkout{width:100%;background:var(--gold);color:#173b2b;border-radius:12px;padding:12px;font-weight:900}.checkout:disabled{opacity:.45;cursor:not-allowed}
 .admin{display:none}.adminhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.adminhead h2{margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat{background:white;border:1px solid var(--line);padding:16px;border-radius:15px}.stat small{color:var(--muted)}.stat b{display:block;font-size:22px;margin-top:5px}.panel{background:white;border:1px solid var(--line);padding:17px;border-radius:17px;margin-bottom:15px}.panel h3{margin:0 0 13px}.formgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.field{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;min-width:0}.primary{background:var(--green);color:white;border-radius:10px;padding:10px 14px}.secondary{background:var(--mint);color:var(--green);border-radius:10px;padding:9px 12px}.danger{background:#fff0ee;color:var(--red);border-radius:8px;padding:6px 9px}.order{border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}.orderhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.order p{font-size:12px;color:var(--muted);margin:7px 0}.order select{border:1px solid var(--line);padding:7px;border-radius:8px}.tag{background:var(--mint);color:var(--green);padding:4px 8px;border-radius:20px;font-size:11px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 10px}
+.checkout-overlay{display:none;position:fixed;inset:0;background:#071b12a8;z-index:10000;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px)}
+.checkout-overlay.show{display:flex}
+.checkout-modal{width:min(100%,520px);max-height:92vh;overflow:auto;background:#fff;border-radius:24px;padding:22px;box-shadow:0 24px 80px #06190f55;animation:modalIn .2s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.checkout-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.checkout-modal-head h2{margin:0;font-size:20px;color:var(--green)}
+.modal-close{width:36px;height:36px;border-radius:11px;background:#f1f5f2;color:var(--green);font-size:22px}
+.checkout-intro{font-size:12px;color:var(--muted);margin:0 0 18px}
+.checkout-fields{display:grid;gap:13px}
+.checkout-field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#34483b}
+.checkout-field input,.checkout-field textarea{width:100%;border:1.5px solid #e3eae5;border-radius:13px;padding:13px 14px;background:#fbfdfb;outline:none;transition:.18s;color:var(--ink)}
+.checkout-field input:focus,.checkout-field textarea:focus{border-color:var(--green2);background:white;box-shadow:0 0 0 3px #1d684814}
+.checkout-field textarea{min-height:92px;resize:vertical}
+.checkout-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--mint);border-radius:13px;padding:13px 14px;margin:17px 0;color:var(--green);font-weight:800}
+.checkout-submit{width:100%;padding:14px;border-radius:13px;background:var(--green);color:white;font-weight:800}
+.checkout-submit:disabled{opacity:.6;cursor:wait}
+.checkout-error{color:var(--red);font-size:12px;min-height:18px;margin:8px 0}
+@media(max-width:560px){.checkout-modal{padding:18px;border-radius:20px}.checkout-modal-head h2{font-size:18px}}
+
 @media(max-width:850px){.layout{grid-template-columns:1fr}.cart{position:static;order:-1}.products{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{grid-template-columns:1fr .4fr}.heroart{font-size:65px}}
 @media(max-width:560px){header{padding:10px 13px}.brand strong{font-size:15px}nav .navbtn{padding:8px;font-size:11px}.hero{padding:22px 18px;grid-template-columns:1fr .25fr;min-height:180px}.heroart{font-size:48px}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.product{padding:9px}.product .pic{height:90px;font-size:43px}.formgrid{grid-template-columns:1fr 1fr}.stats{gap:7px}.stat{padding:11px}.stat b{font-size:17px}}
 </style>
@@ -50,7 +69,23 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 10px}
  <div class="panel"><h3>فهرست محصولات</h3><div id="manageProducts"></div></div>
  <div class="panel"><h3>سفارش‌های ثبت‌شده</h3><div class="hint">سفارش‌ها به‌صورت زنده از پایگاه داده مشترک دریافت می‌شوند.</div><div id="orders"></div></div>
 </section>
-<button class="secondary" onclick="logoutAdmin()">خروج مدیر</button></div><footer>© تاجی مارکت | سفارش آسان و سریع</footer>
+<button class="secondary" onclick="logoutAdmin()">خروج مدیر</button></div><div class="checkout-overlay" id="checkoutOverlay" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" onclick="if(event.target===this)closeCheckoutModal()">
+ <div class="checkout-modal">
+  <div class="checkout-modal-head"><h2 id="checkoutTitle">🛍️ تکمیل اطلاعات سفارش</h2><button class="modal-close" type="button" aria-label="بستن" onclick="closeCheckoutModal()">×</button></div>
+  <p class="checkout-intro">برای ثبت و ارسال سفارش، اطلاعات زیر را وارد کنید.</p>
+  <form id="checkoutForm" onsubmit="submitCheckout(event)">
+   <div class="checkout-fields">
+    <div class="checkout-field"><label for="customerName">نام و نام خانوادگی</label><input id="customerName" name="customerName" type="text" autocomplete="name" maxlength="100" placeholder="مثلاً مهدی رضایی" required></div>
+    <div class="checkout-field"><label for="customerPhone">شماره تماس</label><input id="customerPhone" name="customerPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="مثلاً 09123456789" required></div>
+    <div class="checkout-field"><label for="customerAddress">آدرس کامل محل تحویل</label><textarea id="customerAddress" name="customerAddress" maxlength="500" autocomplete="street-address" placeholder="نام خیابان، کوچه، پلاک و توضیحات لازم..." required></textarea></div>
+   </div>
+   <div class="checkout-summary"><span>مبلغ نهایی سبد خرید</span><strong id="checkoutModalTotal">۰ تومان</strong></div>
+   <p class="checkout-error" id="checkoutError" role="alert"></p>
+   <button class="checkout-submit" id="checkoutSubmit" type="submit">تأیید اطلاعات و ثبت سفارش</button>
+  </form>
+ </div>
+</div>
+<footer>© تاجی مارکت | سفارش آسان و سریع</footer>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -213,22 +248,45 @@ async function trackOrder(){
   out.innerHTML='<div style="margin-top:10px;padding:12px;background:#eaf4ed;border-radius:12px;color:#123d2c">وضعیت سفارش: <b>'+esc(data.status||'نامشخص')+'</b><br><span class="hint">کد پیگیری: '+esc(id)+'</span><br><button class="secondary" type="button" style="margin-top:8px" onclick="showTrackingCode(\''+esc(id)+'\')">نمایش دکمه کپی کد</button></div>';
  }catch(e){out.textContent='امکان دریافت وضعیت سفارش وجود ندارد. لطفاً دوباره تلاش کنید.';showError(e)}
 }
-async function checkout(){
+function checkout(){
  const entries=Object.entries(cart).filter(([id,q])=>q>0);
  if(!entries.length)return;
- const name=prompt('نام و نام خانوادگی مشتری:');if(!name)return;
- const phone=prompt('شماره تماس مشتری:');if(!phone)return;
- const address=prompt('آدرس یا توضیح تحویل:')||'—';
+ document.getElementById('checkoutModalTotal').textContent=document.getElementById('total').textContent;
+ document.getElementById('checkoutError').textContent='';
+ document.getElementById('checkoutOverlay').classList.add('show');
+ document.body.style.overflow='hidden';
+ setTimeout(()=>document.getElementById('customerName').focus(),80);
+}
+function closeCheckoutModal(){
+ document.getElementById('checkoutOverlay').classList.remove('show');
+ document.body.style.overflow='';
+}
+async function submitCheckout(event){
+ event.preventDefault();
+ const form=document.getElementById('checkoutForm');
+ const name=document.getElementById('customerName').value.trim();
+ const phone=document.getElementById('customerPhone').value.trim();
+ const address=document.getElementById('customerAddress').value.trim();
+ const error=document.getElementById('checkoutError');
+ const submit=document.getElementById('checkoutSubmit');
+ const normalizedPhone=phone.replace(/[\\s\\-()]/g,'');
+ if(name.length<3){error.textContent='لطفاً نام و نام خانوادگی را کامل وارد کنید.';return}
+ if(!/^\\+?[0-9۰-۹٠-٩]{8,20}$/.test(normalizedPhone)){error.textContent='شماره تماس معتبر وارد کنید.';return}
+ if(!address||address.length<8){error.textContent='لطفاً آدرس کامل‌تری وارد کنید.';return}
+ const entries=Object.entries(cart).filter(([id,q])=>q>0);
+ if(!entries.length){closeCheckoutModal();return}
  const items=entries.map(([id,q])=>{const p=products.find(x=>x.id==id);return {productId:String(p.id),name:p.name,price:Number(p.price),quantity:Number(q)}});
  const total=items.reduce((s,i)=>s+i.price*i.quantity,0);
+ submit.disabled=true;submit.textContent='در حال ثبت سفارش...';error.textContent='';
  try{
   const ref=db.collection('orders').doc();
   const batch=db.batch();
-  batch.set(ref,{customerName:name,phone,address,items,total,status:'در انتظار تأیید',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.set(ref,{customerName:name,phone:normalizedPhone,address,items,total,status:'در انتظار تأیید',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   batch.set(db.collection('orderTracking').doc(ref.id),{status:'در انتظار تأیید',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   await batch.commit();
-  cart={};renderCart();showTrackingCode(ref.id);document.getElementById('trackingResult').scrollIntoView({behavior:'smooth',block:'center'});
- }catch(e){showError(e)}
+  cart={};renderCart();form.reset();closeCheckoutModal();showTrackingCode(ref.id);document.getElementById('trackingResult').scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(e){console.error(e);error.textContent='ثبت سفارش انجام نشد. لطفاً اتصال اینترنت را بررسی و دوباره تلاش کنید.'}
+ finally{submit.disabled=false;submit.textContent='تأیید اطلاعات و ثبت سفارش'}
 }
 async function addProduct(){
  if(!isAdmin())return alert('ابتدا وارد پنل مدیر شوید.');
