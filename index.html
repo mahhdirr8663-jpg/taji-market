@@ -177,6 +177,30 @@ function leaveDrop(){document.getElementById('dropzone').classList.remove('over'
 function dropProduct(e){e.preventDefault();leaveDrop();let id=Number(e.dataTransfer.getData('text/plain'));if(products.some(p=>p.id===id))addToCart(id)}
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
 function renderCart(){let entries=Object.entries(cart).filter(([id,q])=>q>0);let count=entries.reduce((s,[id,q])=>s+q,0),sum=0;document.getElementById('topCount').textContent=money(count);document.getElementById('cartItems').innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>x.id==id);if(!p)return '';sum+=p.price*q;return `<div class="cartitem"><span class="cartemoji">${p.emoji||'🛍️'}</span><div class="cartinfo"><b>${p.name}</b><small>${money(p.price)} تومان</small></div><div class="qty"><button onclick="changeQty(${id},-1)">−</button><b>${money(q)}</b><button onclick="changeQty(${id},1)">+</button></div></div>`}).join(''):'<div class="empty">سبد خرید خالی است 🛒<br>یک محصول انتخاب کنید.</div>';document.getElementById('total').textContent=money(sum)+' تومان';document.getElementById('checkout').disabled=!entries.length}
+function showTrackingCode(id){
+ const out=document.getElementById('trackingResult');
+ document.getElementById('trackingCode').value=id;
+ out.innerHTML='<div style="margin-top:10px;padding:12px;background:#eaf4ed;border-radius:12px;color:#123d2c">سفارش با موفقیت ثبت شد.<br><b>کد پیگیری:</b><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><code id="trackingCodeValue" dir="ltr" style="background:white;padding:8px 10px;border-radius:8px;font-size:14px;user-select:all">'+esc(id)+'</code><button class="primary" type="button" onclick="copyTrackingCode()">📋 کپی کد پیگیری</button></div><span id="copyFeedback" class="hint" aria-live="polite"></span></div>';
+}
+async function copyTrackingCode(){
+ const code=document.getElementById('trackingCodeValue')?.textContent||'';
+ const feedback=document.getElementById('copyFeedback');
+ if(!code)return;
+ try{
+  if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(code);
+  }else{
+   const field=document.createElement('textarea');
+   field.value=code;field.style.position='fixed';field.style.opacity='0';
+   document.body.appendChild(field);field.select();
+   const copied=document.execCommand('copy');field.remove();
+   if(!copied)throw new Error('کپی خودکار در این مرورگر پشتیبانی نمی‌شود.');
+  }
+  feedback.textContent='کد با موفقیت کپی شد.';
+ }catch(e){
+  feedback.textContent='کپی خودکار انجام نشد؛ کد را لمس کنید و دستی کپی کنید.';
+ }
+}
 async function trackOrder(){
  const id=document.getElementById('trackingCode').value.trim();
  const out=document.getElementById('trackingResult');
@@ -186,7 +210,7 @@ async function trackOrder(){
   const snap=await db.collection('orderTracking').doc(id).get();
   if(!snap.exists){out.textContent='سفارشی با این کد پیدا نشد.';return}
   const data=snap.data();
-  out.textContent='وضعیت سفارش: '+(data.status||'نامشخص');
+  out.innerHTML='<div style="margin-top:10px;padding:12px;background:#eaf4ed;border-radius:12px;color:#123d2c">وضعیت سفارش: <b>'+esc(data.status||'نامشخص')+'</b><br><span class="hint">کد پیگیری: '+esc(id)+'</span><br><button class="secondary" type="button" style="margin-top:8px" onclick="showTrackingCode(\''+esc(id)+'\')">نمایش دکمه کپی کد</button></div>';
  }catch(e){out.textContent='امکان دریافت وضعیت سفارش وجود ندارد. لطفاً دوباره تلاش کنید.';showError(e)}
 }
 async function checkout(){
@@ -203,7 +227,7 @@ async function checkout(){
   batch.set(ref,{customerName:name,phone,address,items,total,status:'در انتظار تأیید',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   batch.set(db.collection('orderTracking').doc(ref.id),{status:'در انتظار تأیید',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   await batch.commit();
-  cart={};renderCart();alert('سفارش با موفقیت ثبت شد.\\nکد پیگیری سفارش: '+ref.id);
+  cart={};renderCart();showTrackingCode(ref.id);document.getElementById('trackingResult').scrollIntoView({behavior:'smooth',block:'center'});
  }catch(e){showError(e)}
 }
 async function addProduct(){
